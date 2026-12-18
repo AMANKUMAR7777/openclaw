@@ -217,6 +217,12 @@ export class GatewayRpcDiagnostics {
     const startedAt = diagnostics ? performance.now() : 0;
     if (diagnostics) {
       diagnostics.handlerStarted = true;
+      diagnostics.emit({
+        type: "gateway.rpc",
+        method: diagnostics.method,
+        phase: "handler.started",
+        admissionMs: startedAt - diagnostics.startedAt,
+      });
     }
     let outcome: "returned" | "threw" = "returned";
     try {

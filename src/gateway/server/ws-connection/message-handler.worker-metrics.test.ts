@@ -132,6 +132,7 @@ describe("dedicated worker RPC", () => {
       const inference = events.filter((event) => event.method === "worker.inference.start");
       expect(inference).toMatchObject([
         { phase: "received" },
+        { phase: "handler.started", admissionMs: 40 },
         { phase: "response", outcome: "ok", durationMs: 40 },
         { phase: "handler", admissionMs: 40, durationMs: 30, outcome: "returned" },
         {
@@ -179,7 +180,7 @@ describe("dedicated worker RPC", () => {
       await settled(events);
       expect(
         events.filter((event) => event.method === "worker.computer").map((event) => event.phase),
-      ).toEqual(["received"]);
+      ).toEqual(["received", "handler.started"]);
       expect(signal?.aborted).toBe(false);
       now = 200;
       harness.close();
@@ -189,6 +190,7 @@ describe("dedicated worker RPC", () => {
       const computer = events.filter((event) => event.method === "worker.computer");
       expect(computer).toMatchObject([
         { phase: "received" },
+        { phase: "handler.started", admissionMs: 0 },
         { phase: "response", outcome: "suppressed", durationMs: 100 },
         { phase: "handler", admissionMs: 0, durationMs: 100 },
         { phase: "dispatch", outcome: "returned", queueWaitMs: 0 },
@@ -240,6 +242,7 @@ describe("dedicated worker RPC", () => {
     await settled(events);
     expect(events).toMatchObject([
       { phase: "received" },
+      { phase: "handler.started" },
       { phase: "handler", outcome: "threw" },
       { phase: "response", outcome: "error" },
       { phase: "dispatch", outcome: "threw", response: "sent" },

@@ -708,7 +708,12 @@ export function startDiagnosticStabilityRecorder(): void {
     return;
   }
   state.unsubscribe = onInternalDiagnosticEvent(
-    (event) => appendRecord(sanitizeDiagnosticEvent(event)),
+    (event) => {
+      if (event.type === "diagnostic.phase.completed" && event.details?.interval === true) {
+        return;
+      }
+      appendRecord(sanitizeDiagnosticEvent(event));
+    },
     {
       includePromptStats: false,
       includeTrusted: ["model.call.started", "model.call.completed", "model.call.error"],

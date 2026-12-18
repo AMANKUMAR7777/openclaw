@@ -61,6 +61,10 @@ type DiagnosticGatewayRpcFields = {
       };
     }
   | {
+      phase: "handler.started";
+      admissionMs: number;
+    }
+  | {
       phase: "handler";
       outcome: "returned" | "threw";
       durationMs: number;

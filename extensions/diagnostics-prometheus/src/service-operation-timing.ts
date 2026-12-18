@@ -304,6 +304,9 @@ export function recordOperationTimingEvent(
       }
       const sendPhase = CHAT_SEND_PHASE.exec(evt.name)?.[1];
       if (sendPhase) {
+        if (evt.details?.interval === true) {
+          return;
+        }
         const stage = evt.details?.stage;
         if (stage === "request" || stage === "startup" || stage === "steer" || stage === "queued") {
           store.histogram(
@@ -353,6 +356,9 @@ export function recordOperationTimingEvent(
     }
     case "gateway.rpc": {
       const labels = { method: evt.method };
+      if (evt.phase === "handler.started") {
+        return;
+      }
       if (evt.phase === "received") {
         store.counter(
           "openclaw_gateway_rpc_requests_total",

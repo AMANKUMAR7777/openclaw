@@ -118,6 +118,7 @@ test("measures connect delivery and closed admission without payloads", async ()
         await waitForDiagnosticEventsDrained();
         expect(events).toMatchObject([
           { phase: "received" },
+          { phase: "handler.started", admissionMs: ms },
           {
             phase: "response",
             outcome,
